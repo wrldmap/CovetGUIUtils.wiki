@@ -89,8 +89,8 @@ items {
 }
 ```
 You can restart your server, look for any errors that come up initially (there shouldn't be.. all this stuff is on runtime), then run `/opengui <file name w/o extension>` and make sure it looks right. And with that, you should have a fully functioning GUI! Nice job, you did it.
-### API-based
-The Java API for this plugin is completely untested at the current point, and only has a method for opening an inventory. Eventually, I swear.
+### Java-based
+The Java API for this plugin is completely untested at the current point. If anybody wants to test it, they can. I am also holding off on writing more docs after cooking on the config one...
 
 ### Skript-based
-I know you love Skript (and other easy scripting languages), but it sadly won't be a priority until the API is done, as it might require an almost full refactor of how the GUIs are constructed. Sorry!
+I really don't want to write more docs right now, but it does exist. It is also completely untested.
