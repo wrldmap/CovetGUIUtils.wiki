@@ -42,7 +42,7 @@ items {
 - `sound` - (optional) the sound ID to play when clicked. (requires `play-sound` to be true)
 
 After repeating to your liking, you should have a fully functioning GUI! Here's one that works with ItemsAdder its default mcicons pack.
-```
+```hocon
 type = "chest"
 title = ""
 rows = 6
@@ -90,7 +90,121 @@ items {
 ```
 You can restart your server, look for any errors that come up initially (there shouldn't be.. all this stuff is on runtime), then run `/opengui <file name w/o extension>` and make sure it looks right. And with that, you should have a fully functioning GUI! Nice job, you did it.
 ### Java-based
-The Java API for this plugin is completely untested at the current point. If anybody wants to test it, they can. I am also holding off on writing more docs after cooking on the config one...
+First, add the plugin to your `build.gradle` and import the classes in wherever you want to make the GUIs.
+```gradle
+//We don't have a gradle repo yet.. so you can't use this yet. Sorry!
+```
+
+```java
+import gg.wrldmap.covetGUIUtils.api.GuiConfig;
+import gg.wrldmap.covetGUIUtils.api.GuiItems;
+import gg.wrldmap.covetGUIUtils.api.Manager;
+```
+
+Make a GuiItems constructor for every item you want in your GUI. It takes the following parameters.
+- `material(String)` - (required) Vanilla, ItemsAdder, Oraxen, or Nexo item ID. Vanilla BlockItems are supported.
+- `displayName(String)` - (optional) Display name, Adventure Component color support. Required if you want stuff to have a name at all, it doesn't assume the item name.
+- `lore(List<String>`) - (optional) Lore subtext lines. Adventure Component color support.
+- `command(String)` - (optional) Command to run on click if you want to.
+- `exit(boolean)` - (optional) Exit on click if you want to.
+- `playSound(boolean)` (optional) - Play sound or not. Defaults to true.
+- `sound(String)` - (optional) Minecraft Sound ID to play on click. Defaults to `ui.button.click`.
+- `build()` - (required) Build it. Won't work if missing.
+
+Make a GuiConfig constructor for the GUI. It takes the following parameters.
+- `title(String)` - (required) Window title for GUI. Ignored if using a background.
+- `rows(int)` - (required) Row count, between 1 and 6 inclusive.
+- `name(String)` - (optional) Internal identifier, not actually used yet.
+- `background(String)` - (optional) Background identifier for ItemsAdder textures plus Oraxen and Nexo glyphs.
+- `shift(int)` - (optional) Shift if Oraxen or Nexo glyph isnt aligned. Only horizontal.
+
+Add the items to your GuiConfig too.
+- `config.addItem(int slot, GuiItems item)` - config is the identifier for your GuiConfig constructor, slot is the chest slot, 0-53 if 6 rows. item is the identifier for your item. repeat for all items.
+
+Then, construct a Manager to open inventories.
+```java
+Manager manager = new Manager();
+```
+Now you can actually open the inventory you just created.
+```java
+manager.openExtInventory(player, config);
+```
+You can also open Config GUIs.
+```java
+manager.openCfgInventory(player, name); // name is filename of gui configuration
+```
+Heres a full example.
+```java
+import gg.wrldmap.covetGUIUtils.api.GuiConfig;
+import gg.wrldmap.covetGUIUtils.api.GuiItems;
+import gg.wrldmap.covetGUIUtils.api.Manager;
+
+public void openShop(Player player) {
+    GuiItems closeButton = GuiItems.builder()
+        .material("barrier")
+        .displayName("&cClose")
+        .exit(true)
+        .playSound(true)
+        .build();
+
+    GuiItems diamondItem = GuiItems.builder()
+        .material("diamond")
+        .displayName("&bDiamond")
+        .lore("&7Click to purchase!", "&7Cost: &a$100")
+        .command("buy diamond")
+        .playSound(true)
+        .build();
+
+    GuiConfig config = GuiConfig.builder()
+        .title("&6Diamond Shop")
+        .rows(3)
+        .background("black_stained_glass_pane")
+        .build();
+
+    config.addItem(13, diamondItem);
+    config.addItem(26, closeButton);
+
+    new Manager().openExtInventory(player, config);
+}
+```
 
 ### Skript-based
-I really don't want to write more docs right now, but it does exist. It is also completely untested.
+The Skript API is very similar to what we use for the Java API, as the Skript API is based directly on the Java API.
+
+First, make a file. I'll use `opengui.sk` as an example here. The name doesn't really matter, so just make it descriptive so that you know what it does.
+
+You'll first want to construct a GuiConfig. `set {_gui} to gui config with title %string% with rows %number%` is the code for this, with the title being in quotes. Yes, title and rows are the only parameters, and they are both required. I'll implement background and other stuff later.
+
+Then, make a GuiItem constructor for every item that you want. The format for that would be `set {_item} to gui item with material %string% [named %-string%] [(running|with command) %-string%] [closing] [playing sound %-string%]`
+
+I'll break it down.
+- `material %string%` - name of material. vanilla, itemsadder, oraxen, or nexo.
+- `named %-string%` - (optional) name of the item. uses component color names. doesn't default to item name.
+- `[(running|with command) %-string%]` - (optional) - command to run if you want one upon clicking it. can use `running` or `with command`.
+- `[closing] - (optional) whether or not to close the gui on click.
+- `[playing sound %-string%] - (optional) mc sound id to play on click. suggested to use `playing sound "ui.button.click"` (default ui click).
+
+Don't forget to add the item to your GUI! You can do that using `add gui item %guiitem% to slot %number% of %guiconfig%`. `%guiitem%` is the variable you set for your item, `%guiconfig%` is the variable you set for your GUI, and `%number%` is anything from 1-6 that will be the amount of rows your GUI has.
+
+Finally, you can open the GUI with `open [covet] custom gui %guiconfig% to %player%`. (anything in brackets is optional, if you couldn't tell.)
+
+You can also open Config-based GUIs with `open [covet] gui [named] %string% to %player%`, with `%string%` being the filename of the GUI configuration.
+
+Here's a final example file.
+```vb
+command /openguisk <string>:
+    trigger:
+        open gui arg-1 to player
+
+command /opencustomskgui:
+    trigger:
+        set {_gui} to gui config with title "Skript" with rows 3
+
+        set {_diamond} to gui item with material "diamond" named "&bDiamond" running "buy diamond"
+        set {_close} to gui item with material "barrier" named "&cClose" closing
+
+        add gui item {_diamond} to slot 13 of {_gui}
+        add gui item {_close} to slot 26 of {_gui}
+
+        open custom gui {_gui} to player
+```
