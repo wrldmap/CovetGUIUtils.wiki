@@ -104,9 +104,9 @@ dependencies {
 ```
 
 ```java
-import gg.wrldmap.covetGUIUtils.api.GuiConfig;
-import gg.wrldmap.covetGUIUtils.api.GuiItems;
-import gg.wrldmap.covetGUIUtils.api.Manager;
+import io.github.wrldmap.covetGUIUtils.api.GuiConfig;
+import io.github.wrldmap.covetGUIUtils.api.GuiItems;
+import io.github.wrldmap.covetGUIUtils.api.Manager;
 ```
 
 Make a GuiItems constructor for every item you want in your GUI. It takes the following parameters.
@@ -143,9 +143,9 @@ manager.openCfgInventory(player, name); // name is filename of gui configuration
 ```
 Heres a full example.
 ```java
-import gg.wrldmap.covetGUIUtils.api.GuiConfig;
-import gg.wrldmap.covetGUIUtils.api.GuiItems;
-import gg.wrldmap.covetGUIUtils.api.Manager;
+import io.github.wrldmap.covetGUIUtils.api.GuiConfig;
+import io.github.wrldmap.covetGUIUtils.api.GuiItems;
+import io.github.wrldmap.covetGUIUtils.api.Manager;
 
 public void openShop(Player player) {
     GuiItems closeButton = GuiItems.builder()
