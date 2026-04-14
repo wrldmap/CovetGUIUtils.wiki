@@ -89,10 +89,18 @@ items {
 }
 ```
 You can restart your server, look for any errors that come up initially (there shouldn't be.. all this stuff is on runtime), then run `/opengui <file name w/o extension>` and make sure it looks right. And with that, you should have a fully functioning GUI! Nice job, you did it.
-### Java-based
+### Java-based (Gradle setup)
 First, add the plugin to your `build.gradle` and import the classes in wherever you want to make the GUIs.
 ```gradle
-//We don't have a gradle repo yet.. so you can't use this yet. Sorry!
+// Make sure you have mavenCentral repo.
+repositories {
+    mavenCentral()
+}
+
+// Add a dependency in Gradle.
+dependencies {
+    implementation("io.github.wrldmap:covetguiutils:0.1.1") // Replace 0.1.1 with whatever is latest version.
+}
 ```
 
 ```java
